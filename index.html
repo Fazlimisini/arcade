@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Arcade Hub</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: Arial, sans-serif;
+    }
+
+    body {
+      background: linear-gradient(135deg, #0f172a, #581c87, #111827);
+      color: white;
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    h1 {
+      text-align: center;
+      font-size: 50px;
+      margin-bottom: 10px;
+    }
+
+    .subtitle {
+      text-align: center;
+      color: #cbd5e1;
+      margin-bottom: 30px;
+    }
+
+    .game-buttons {
+      display: flex;
+      gap: 15px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-bottom: 30px;
+    }
+
+    .game-buttons button {
+      background: rgba(255,255,255,0.1);
+      color: white;
+      border: 2px solid rgba(255,255,255,0.1);
+      padding: 15px 25px;
+      border-radius: 20px;
+      cursor: pointer;
+      font-size: 18px;
+      transition: 0.3s;
+    }
+
+    .game-buttons button:hover,
+    .active {
+      background: #ec4899;
+      transform: scale(1.05);
+    }
+
+    .game-container {
+      max-width: 900px;
+      margin: auto;
+      background: rgba(255,255,255,0.08);
+      padding: 30px;
+      border-radius: 25px;
+      backdrop-filter: blur(10px);
+      box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    input {
+      padding: 12px;
+      border-radius: 12px;
+      border: none;
+      width: 250px;
+      margin-right: 10px;
+      font-size: 16px;
+    }
+
+    .btn {
+      padding: 12px 20px;
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      font-weight: bold;
+      margin: 5px;
+      transition: 0.3s;
+    }
+
+    .green {
+      background: #22c55e;
+      color: white;
+    }
+
+    .blue {
+      background: #3b82f6;
+      color: white;
+    }
+
+    .purple {
+      background: #a855f7;
+      color: white;
+    }
+
+    .btn:hover {
+      opacity: 0.8;
+      transform: translateY(-2px);
+    }
+
+    .result {
+      margin-top: 20px;
+      background: rgba(0,0,0,0.3);
+      padding: 15px;
+      border-radius: 15px;
+      font-size: 20px;
+    }
+
+    .choices {
+      margin-top: 20px;
+    }
+
+    .memory-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 15px;
+      margin-top: 20px;
+    }
+
+    .card {
+      aspect-ratio: 1;
+      background: rgba(255,255,255,0.1);
+      border-radius: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 40px;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    .card:hover {
+      background: rgba(255,255,255,0.2);
+    }
+
+    @media(max-width: 700px) {
+      .memory-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+
+      h1 {
+        font-size: 36px;
+      }
+
+      input {
+        width: 100%;
+        margin-bottom: 10px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <h1>🎮 Arcade Hub</h1>
+  <p class="subtitle">A playable HTML gaming website</p>
+
+  <div class="game-buttons">
+    <button class="active" onclick="showGame('guess', this)">🔢 Guess Number</button>
+    <button onclick="showGame('rps', this)">✊ Rock Paper Scissors</button>
+    <button onclick="showGame('memory', this)">🧠 Memory Match</button>
+  </div>
+
+  <div class="game-container">
+
+    <!-- Guess Number -->
+    <div id="guess-game">
+      <h2>🔢 Guess the Number</h2>
+      <p>Guess a number between 1 and 100</p>
+
+      <div style="margin-top:20px;">
+        <input type="number" id="guessInput" placeholder="Enter your guess">
+        <button class="btn green" onclick="checkGuess()">Guess</button>
+        <button class="btn purple" onclick="resetGuessGame()">Reset</button>
+      </div>
+
+      <div class="result" id="guessResult">Start guessing!</div>
+    </div>
+
+    <!-- Rock Paper Scissors -->
+    <div id="rps-game" class="hidden">
+      <h2>✊ Rock Paper Scissors</h2>
+
+      <div class="choices">
+        <button class="btn blue" onclick="playRPS('Rock')">Rock</button>
+        <button class="btn blue" onclick="playRPS('Paper')">Paper</button>
+        <button class="btn blue" onclick="playRPS('Scissors')">Scissors</button>
+      </div>
+
+      <div class="result" id="rpsResult">Choose your move!</div>
+      <div style="margin-top:15px; font-size:20px;">
+        🧑 Player: <span id="playerScore">0</span>
+        &nbsp;&nbsp; 💻 CPU: <span id="cpuScore">0</span>
+      </div>
+    </div>
+
+    <!-- Memory Match -->
+    <div id="memory-game" class="hidden">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:15px;">
+        <div>
+          <h2>🧠 Memory Match</h2>
+          <p>Moves: <span id="moves">0</span></p>
+        </div>
+
+        <button class="btn purple" onclick="startMemoryGame()">Restart</button>
+      </div>
+
+      <div class="result" id="memoryResult">Match all the emoji pairs!</div>
+
+      <div class="memory-grid" id="memoryGrid"></div>
+    </div>
+
+  </div>
+
+  <script>
+    // Game switching
+    function showGame(game, button) {
+      document.getElementById('guess-game').classList.add('hidden');
+      document.getElementById('rps-game').classList.add('hidden');
+      document.getElementById('memory-game').classList.add('hidden');
+
+      document.getElementById(game + '-game').classList.remove('hidden');
+
+      document.querySelectorAll('.game-buttons button').forEach(btn => {
+        btn.classList.remove('active');
+      });
+
+      button.classList.add('active');
+    }
+
+    // Guess Number Game
+    let secretNumber = Math.floor(Math.random() * 100) + 1;
+    let attempts = 0;
+
+    function checkGuess() {
+      const guess = Number(document.getElementById('guessInput').value);
+      const result = document.getElementById('guessResult');
+
+      if (!guess) {
+        result.innerHTML = '⚠️ Enter a valid number!';
+        return;
+      }
+
+      attempts++;
+
+      if (guess === secretNumber) {
+        result.innerHTML = `🎉 Correct! You guessed it in ${attempts} attempts.`;
+      } else if (guess < secretNumber) {
+        result.innerHTML = '📉 Too low!';
+      } else {
+        result.innerHTML = '📈 Too high!';
+      }
+    }
+
+    function resetGuessGame() {
+      secretNumber = Math.floor(Math.random() * 100) + 1;
+      attempts = 0;
+      document.getElementById('guessInput').value = '';
+      document.getElementById('guessResult').innerHTML = 'New game started!';
+    }
+
+    // Rock Paper Scissors
+    let playerScore = 0;
+    let cpuScore = 0;
+
+    function playRPS(playerChoice) {
+      const options = ['Rock', 'Paper', 'Scissors'];
+      const cpuChoice = options[Math.floor(Math.random() * 3)];
+      const result = document.getElementById('rpsResult');
+
+      if (playerChoice === cpuChoice) {
+        result.innerHTML = `🤝 Draw! Both picked ${playerChoice}`;
+        return;
+      }
+
+      const playerWins =
+        (playerChoice === 'Rock' && cpuChoice === 'Scissors') ||
+        (playerChoice === 'Paper' && cpuChoice === 'Rock') ||
+        (playerChoice === 'Scissors' && cpuChoice === 'Paper');
+
+      if (playerWins) {
+        playerScore++;
+        result.innerHTML = `🎉 You win! ${playerChoice} beats ${cpuChoice}`;
+      } else {
+        cpuScore++;
+        result.innerHTML = `💻 CPU wins! ${cpuChoice} beats ${playerChoice}`;
+      }
+
+      document.getElementById('playerScore').innerText = playerScore;
+      document.getElementById('cpuScore').innerText = cpuScore;
+    }
+
+    // Memory Match
+    const emojis = ['🐶','🐱','🐸','🦊','🐵','🐼'];
+    let cards = [];
+    let flippedCards = [];
+    let moves = 0;
+
+    function startMemoryGame() {
+      cards = [...emojis, ...emojis]
+        .sort(() => Math.random() - 0.5)
+        .map((emoji, index) => ({
+          id: index,
+          emoji,
+          flipped: false,
+          matched: false
+        }));
+
+      flippedCards = [];
+      moves = 0;
+      document.getElementById('moves').innerText = moves;
+      document.getElementById('memoryResult').innerText = 'Match all the emoji pairs!';
+
+      renderMemoryGrid();
+    }
+
+    function renderMemoryGrid() {
+      const grid = document.getElementById('memoryGrid');
+      grid.innerHTML = '';
+
+      cards.forEach((card, index) => {
+        const div = document.createElement('div');
+        div.className = 'card';
+        div.innerHTML = card.flipped || card.matched ? card.emoji : '❓';
+        div.onclick = () => flipCard(index);
+        grid.appendChild(div);
+      });
+    }
+
+    function flipCard(index) {
+      const card = cards[index];
+
+      if (card.flipped || card.matched || flippedCards.length === 2) return;
+
+      card.flipped = true;
+      flippedCards.push(index);
+
+      renderMemoryGrid();
+
+      if (flippedCards.length === 2) {
+        moves++;
+        document.getElementById('moves').innerText = moves;
+
+        const [first, second] = flippedCards;
+
+        if (cards[first].emoji === cards[second].emoji) {
+          cards[first].matched = true;
+          cards[second].matched = true;
+          flippedCards = [];
+
+          if (cards.every(card => card.matched)) {
+            document.getElementById('memoryResult').innerHTML = '🎉 You matched all cards!';
+          }
+        } else {
+          setTimeout(() => {
+            cards[first].flipped = false;
+            cards[second].flipped = false;
+            flippedCards = [];
+            renderMemoryGrid();
+          }, 800);
+        }
+      }
+    }
+
+    startMemoryGame();
+  </script>
+
+</body>
+</html>
